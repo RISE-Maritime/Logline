@@ -226,6 +226,14 @@ Full walkthrough: [docs/architecture.md](docs/architecture.md).
   newest does not make it a superset**, so when a subject seems to be missing, check whether the
   lineages have forked again — `git merge-base --is-ancestor <older-tag> <newest>` — before concluding
   it is not there.
+  **Not every tag is a sync source: never vendor from an `-experimental.<n>` tag.** keelson#288
+  (merged 2026-09-21) added a fourth channel whose tags are `dev` plus every open non-draft PR
+  against `dev`, merged together and cut by hand. That makes an experimental tag the same hazard as
+  the parked feature-branch worktree above, wearing a tag's clothes: the `.proto` it hands you may
+  belong to a PR that is still in review and may never merge, and copying it here forks the protocol
+  exactly as silently. Sync from `-pre.N` or a stable tag. An experimental build is worth *testing*
+  against — build the app on it to find out whether a message you depend on survives everything in
+  flight — but what gets vendored comes from the integration line.
 - **Rate ownership resolves by (subject, `SourceKind`), never by subject alone.**
   `PublishedSubject.rateOwnerEntry()` is the one way to get from a derived subject to the one whose
   rate governs it, and it matches the source kind as well as the subject because a subject string does
