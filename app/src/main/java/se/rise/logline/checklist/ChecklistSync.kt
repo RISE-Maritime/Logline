@@ -651,10 +651,14 @@ class ChecklistSync(private val appContext: Context, private val repository: Che
      * §7.4 is blunt that storage does not merge — it keeps the last value — so a late joiner reads
      * one arbitrary writer's snapshot, and a station whose view was a strict subset of another's
      * would silently hand that joiner the subset. Partitioning the writer set by creator is the
-     * closest thing to upstream issue #204's one-key-per-writer that needs no payload change, and it
-     * is the same partition crowsnest uses. What makes *this* writer trustworthy for its own runs is
-     * everything in `applySnapshot`: a §7.2-compliant merger's state is the join of everything it
-     * has seen, so its snapshot is a superset of every snapshot it merged rather than a subset.
+     * closest thing to upstream issue #204's one-key-per-writer that needs no payload change. It is
+     * **not** the field crowsnest partitions on: crowsnest uses `created_by_site`, because its
+     * operator id defaults to one shared value. Each client re-asserts by its own stable identity,
+     * and crowsnest alone re-asserts runs whose creator it cannot identify; keelson
+     * protocol-specification.md §7.3.1 states both (crowsnest-dev #70). What makes *this* writer
+     * trustworthy for its own runs is everything in `applySnapshot`: a §7.2-compliant merger's state
+     * is the join of everything it has seen, so its snapshot is a superset of every snapshot it
+     * merged rather than a subset.
      *
      * A `put` rather than a declared publisher, because the key set is unbounded — one per run,
      * forever — and a publisher per run would leak declarations for the life of the session.
